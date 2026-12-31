@@ -1,66 +1,70 @@
-const Header = (props) => {
+import { useState } from 'react'
+
+const Button = ({handleClick, text}) => {
   return (
-    <div>
-      <p>{props.course}</p>
-    </div>
+    <button onClick={handleClick}>
+    {text}
+    </button>
   )
 }
 
-const Part = (props) => {
+const StadisticsLine = ({text, value}) => {
   return (
-    <div>
-      <p>Name: {props.name}</p>
-      <p>Exersises: {props.exercises}</p>
-    </div>
-  )
-}
-const Content = (props) => {
-  const parts = props.parts
-  return (
-    <div>
-      <Part name={parts[0].name} exercises={parts[0].exercises} />
-      <Part name={parts[1].name} exercises={parts[1].exercises} />
-      <Part name={parts[2].name} exercises={parts[2].exercises} />
-    </div>
+    <tr>
+      <td>{text}</td> <td>{value}</td>
+    </tr>
   )
 }
 
-const Total = (props) => {
+const Stadistics = ({good, neutral, bad}) => {
+  if (good == 0 && neutral == 0 && bad == 0) {
+    return (
+      <div>
+        <h1>Stadistics</h1>
+        No feedback was given
+      </div>
+    )
+  }
   return (
     <div>
-      <p>Total: {
-        props.parts[0].exercises +
-        props.parts[1].exercises +
-        props.parts[2].exercises
-      }</p>
+      <h1>Stadistics</h1>
+      <table>
+        <StadisticsLine text={'Good'} value={good} />
+        <StadisticsLine text={'Neutral'} value={neutral} />
+        <StadisticsLine text={'Bad'} value={bad} />
+        <StadisticsLine text={'Total'} value={good + neutral + bad} />
+        <StadisticsLine text={'Average'} value={(good - bad)/(good + neutral + bad)} />
+        <StadisticsLine text={'Positive'} value={good/(good + neutral + bad)*100} />
+      </table>
     </div>
   )
 }
 
 const App = () => {
-  const course = {
-    name: 'Half Stack application development',
-    parts: [
-      {
-        name: 'Fundamentals of React',
-        exercises: 10
-      },
-      {
-        name: 'Using props to pass data',
-        exercises: 7
-      },
-      {
-        name: 'State of a component',
-        exercises: 14
-      }
-    ]
+  // save clicks of each button to its own state
+  const [good, setGood] = useState(0)
+  const [neutral, setNeutral] = useState(0)
+  const [bad, setBad] = useState(0)
+
+  const handleGood = () => {
+    setGood(good + 1)
+  }
+
+  const handleNeutral = () => {
+    setNeutral(neutral + 1)
+  }
+
+  const handleBad = () => {
+    setBad(bad + 1)
   }
 
   return (
     <div>
-      <Header course={course.name} />
-      <Content parts={course.parts} />
-      <Total parts={course.parts} />
+      <h1>Give feedback</h1>
+      <Button handleClick={handleGood} text={'Good'} />
+      <Button handleClick={handleNeutral} text={'Neutral'} />
+      <Button handleClick={handleBad} text={'Bad'} />
+      <Stadistics good={good} neutral={neutral} bad={bad} />
     </div>
   )
 }
